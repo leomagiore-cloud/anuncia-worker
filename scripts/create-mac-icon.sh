@@ -2,8 +2,10 @@
 set -euo pipefail
 
 source_icon="assets/icon.png"
-iconset="$(mktemp -d)"
-trap 'rm -rf "$iconset"' EXIT
+iconset_parent="$(mktemp -d)"
+iconset="$iconset_parent/AnuncIA.iconset"
+mkdir -p "$iconset"
+trap 'rm -rf "$iconset_parent"' EXIT
 
 sips -z 16 16 "$source_icon" --out "$iconset/icon_16x16.png" >/dev/null
 sips -z 32 32 "$source_icon" --out "$iconset/icon_16x16@2x.png" >/dev/null

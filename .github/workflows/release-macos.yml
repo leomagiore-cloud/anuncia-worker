@@ -9,6 +9,10 @@ on:
         description: Release tag to build
         required: true
         type: string
+      source_ref:
+        description: Optional source ref (defaults to the release tag)
+        required: false
+        type: string
 
 permissions:
   contents: write
@@ -21,7 +25,7 @@ jobs:
       - name: Check out release source
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.release.tag_name || inputs.tag }}
+          ref: ${{ inputs.source_ref || inputs.tag || github.event.release.tag_name }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
