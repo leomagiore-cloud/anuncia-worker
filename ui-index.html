@@ -1,27 +1,183 @@
-<!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AnuncIA Worker</title>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src * data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AnuncIA Worker</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0e1118;color:#e7edf7;font:14px Inter,Segoe UI,Arial,sans-serif;height:100vh;display:flex;flex-direction:column}header{height:52px;background:#171c27;border-bottom:1px solid #293244;display:flex;align-items:center;justify-content:space-between;padding:0 18px;-webkit-app-region:drag}.brand{font-weight:700;letter-spacing:.2px}.actions{display:flex;gap:8px;-webkit-app-region:no-drag}button{border:0;border-radius:9px;padding:10px 14px;background:#283247;color:#e7edf7;font-weight:600;cursor:pointer}button.primary{background:#16a36a;color:white}button:disabled{opacity:.45;cursor:not-allowed}main{padding:20px;display:grid;grid-template-columns:280px 1fr;gap:18px;min-height:0;flex:1}.card{background:#171c27;border:1px solid #293244;border-radius:14px;padding:17px}.muted{color:#8d9bb1;font-size:12px}.status{display:flex;align-items:center;gap:9px;font-weight:700;margin:12px 0 18px}.dot{width:9px;height:9px;border-radius:50%;background:#69758a}.dot.on{background:#20c982;box-shadow:0 0 10px #20c98266}.stack{display:grid;gap:9px}.note{margin-top:18px;padding:12px;border-radius:10px;background:#202a3b;color:#aebbd0;font-size:12px;line-height:1.5}.logs{min-height:0;display:flex;flex-direction:column}.logbox{overflow:auto;flex:1;background:#0a0d13;border:1px solid #293244;border-radius:10px;padding:12px;font:12px/1.6 Consolas,monospace}.line{padding:2px 0;white-space:pre-wrap;word-break:break-word}.line.warn{color:#f5c65d}.line.error{color:#ff7777}.line.info{color:#c8d3e3}h2{font-size:14px;margin:0 0 10px}.small{font-size:11px;color:#8290a5;margin-bottom:10px}
+:root{--bg:#0a0a26;--bg2:#0e0d33;--card:#13123f;--line:#272566;--ink:#eef0ff;--muted:#9a9cc8;--violet:#6c2bff;--blue:#2f5bff;--ok:#3ddc97;--bad:#ff7b7b;--warn:#ffd166;--r:16px}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:radial-gradient(900px 500px at 85% -10%,#2a1a8c55,transparent 60%),var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px 10px 16px;background:rgba(10,10,38,.85);border-bottom:1px solid var(--line);-webkit-app-region:drag}
+header button,header .actions{-webkit-app-region:no-drag}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.2px}.brand img{width:26px;height:26px;border-radius:7px}
+.actions{display:flex;align-items:center;gap:8px}
+#ver{font-size:11px;color:var(--muted);padding:3px 8px;border:1px solid var(--line);border-radius:20px}#ver:empty{display:none}
+.who{font-size:12px;color:var(--muted);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+button{font:inherit;font-weight:600;color:var(--ink);background:#1b1a52;border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;transition:.15s}
+button:hover:not(:disabled){background:#23226a;border-color:#3b39a0}button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible{outline:2px solid #8f78ff;outline-offset:2px}
+button.primary{background:linear-gradient(135deg,var(--violet),var(--blue));border-color:transparent;box-shadow:0 6px 18px #4a2cff44}
+button.primary:hover:not(:disabled){filter:brightness(1.1);background:linear-gradient(135deg,var(--violet),var(--blue))}
+button.danger{background:transparent;border-color:#7a2e3a;color:#ff9aa8}button.done{opacity:.6}
+button.link{background:none;border:0;color:#9db4ff;padding:4px 0;font-weight:500}button.link:hover{text-decoration:underline;background:none}
+header button.icon{width:30px;height:30px;padding:0;border-radius:8px;display:grid;place-items:center;background:transparent;border-color:transparent;color:var(--muted)}
+header button.icon:hover{background:#23226a;color:var(--ink)}header button.icon.x:hover{background:#5a1f2c}
+header button.sm{padding:5px 10px;font-size:12px;font-weight:500}
+.hidden{display:none!important}.muted{color:var(--muted)}
+.worker-footer{padding:8px 12px;text-align:center;font-size:11px;color:var(--muted);border-top:1px solid var(--line);background:rgba(10,10,38,.85)}
+.worker-footer a{color:#aeb8ff;text-decoration:none}.worker-footer a:hover{text-decoration:underline;color:var(--ink)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 16px;font-size:13px;background:#1b2a55;color:#cfd9ff;border-bottom:1px solid #2a3c7a}
+.bar.bad{background:#4a1d27;color:#ffc2cb;border-color:#6b2b39}.bar .row{display:flex;gap:8px;flex-wrap:wrap}.bar button{padding:5px 12px;font-size:12px}
+.center{flex:1;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
+.card{background:linear-gradient(180deg,#15144a,var(--card));border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:0 10px 30px #00000040}
+.login{width:100%;max-width:400px}.login .logo{display:flex;justify-content:center;margin-bottom:14px}.login .logo img{width:64px;height:64px;border-radius:16px;box-shadow:0 8px 24px #4a2cff55}
+.login h1{margin:0 0 4px;font-size:20px;text-align:center}.login .muted{text-align:center}
+label{display:block;font-size:12px;color:var(--muted);margin:14px 0 6px}
+input{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#0c0b2e;color:var(--ink);font:inherit}input:focus{border-color:#6c2bff}
+.err{color:var(--bad);font-size:13px;margin-top:12px;min-height:18px}
+.stack{display:flex;flex-direction:column;gap:8px}.stack.row{flex-direction:row;flex-wrap:wrap}
+.forcar{margin-top:14px;padding:12px;border:1px solid #6b5a1f;background:#2b2410;color:#ffe9a8;border-radius:12px;font-size:13px}.forcar .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+main{flex:1;display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:14px;padding:14px;min-height:0}
+main section{min-height:0}.col{display:flex;flex-direction:column;gap:14px;overflow:auto}
+h2{margin:0 0 12px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.status{display:flex;align-items:center;gap:12px;font-size:16px;font-weight:700}
+.dot{width:12px;height:12px;border-radius:50%;background:#59598a;flex:none}.dot.on{background:var(--ok);box-shadow:0 0 0 5px #3ddc9722;animation:p 2s infinite}
+@keyframes p{50%{box-shadow:0 0 0 8px #3ddc9711}}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0}.chips:empty{display:none}
+.chip{padding:4px 10px;border-radius:20px;font-size:12px;background:#222a5a;color:#b9bff0}.chip.ok{background:#12372b;color:#6ee7b0}
+.note{margin-top:12px;font-size:12px;color:var(--muted);line-height:1.5}
+.logs{display:flex;flex-direction:column}.logs .small{font-size:12px;color:var(--muted);margin:-6px 0 10px}
+.logbox{flex:1;min-height:0;overflow:auto;background:#07071d;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:12px/1.55 "Cascadia Mono",Consolas,monospace}
+.line{color:#c8cbf2;word-break:break-word}.line .t{color:#6e70a3;margin-right:6px}.line.warn{color:var(--warn)}.line.error{color:var(--bad);font-weight:600}
+@media(max-width:820px){main{grid-template-columns:1fr;overflow:auto}.logbox{min-height:240px}}
+@media(prefers-reduced-motion:reduce){.dot.on{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><img src="assets/icon.png" alt="">AnuncIA Worker</div>
+  <div class="actions">
+    <span id="ver"></span><button class="sm" onclick="app.enviar('verificar-atualizacao')">Verificar atualização</button><span class="who hidden" id="who"></span>
+    <button id="sair" class="sm hidden" onclick="app.enviar('sair-conta')">Sair da conta</button>
+    <button class="icon" aria-label="Minimizar" onclick="app.enviar('minimizar')"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+    <button class="icon x" aria-label="Ocultar na bandeja" onclick="app.enviar('fechar')"><svg width="12" height="12" viewBox="0 0 12 12"><path d="m2.5 2.5 7 7m0-7-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+  </div>
+</header>
+<div class="bar bad hidden" id="blk"></div>
+<div class="bar hidden" id="upd"></div>
 
-.hidden{display:none!important}input{width:100%;padding:11px 12px;border-radius:9px;border:1px solid #293244;background:#0a0d13;color:#e7edf7;font:inherit}input:focus{outline:2px solid #16a36a55;border-color:#16a36a}label{display:block;font-size:12px;color:#8d9bb1;margin:12px 0 6px}.login{max-width:380px;margin:auto;width:100%}.login h1{font-size:20px;margin:0 0 4px}.err{color:#ff8a8a;font-size:13px;margin-top:12px;min-height:18px}.link{background:none;color:#7fb4ff;padding:0;font-weight:500}.center{display:flex;flex:1;padding:20px}.who{display:flex;align-items:center;gap:10px;font-size:12px;color:#8d9bb1}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.chip{padding:4px 10px;border-radius:20px;font-size:12px;background:#222a3d;color:#aab6d3}.chip.ok{background:#12372b;color:#6ee7b0}button.danger{background:transparent;border:1px solid #7a2e3a;color:#ff9aa8}button.done{opacity:.55}.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 16px;font-size:13px;background:#1b2a55;color:#cfd9ff}.bar.bad{background:#4a1d27;color:#ffc2cb}.bar button{padding:5px 12px}#ver{font-size:11px;opacity:.6}.line.error{color:#ff7b7b;font-weight:600}.line.warn{color:#ffd166}</style></head><body>
-<header><div class="brand">◈ AnuncIA Worker</div><div class="actions"><span id="ver"></span><span class="who hidden" id="who"></span><button id="sair" class="hidden" onclick="app.enviar('sair-conta')">Sair da conta</button><button onclick="app.enviar('minimizar')">Minimizar</button><button onclick="app.enviar('fechar')">Ocultar</button></div></header><div class="bar bad hidden" id="blk"></div><div class="bar hidden" id="upd"></div>
-<div class="center" id="reconectando"><div class="login card"><h1>Reconectando...</h1><div class="muted">Entrando na sua conta AnuncIA. Se o computador acabou de ligar, aguarde a internet conectar.</div></div></div>
-<div class="center hidden" id="loginView"><div class="login card"><h1>Entrar no AnuncIA</h1><div class="muted">Use o mesmo e-mail e senha do painel AnuncIA.</div>
-<label for="email">E-mail</label><input id="email" type="email" autocomplete="username" autofocus>
-<label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password">
-<div class="err" id="erro"></div>
-<div class="stack" style="margin-top:6px"><button class="primary" id="entrar" onclick="entrar()">Entrar</button><button class="link" onclick="app.enviar('abrir-cadastro')">Ainda não tenho conta — criar no painel</button></div></div></div>
-<main class="hidden" id="appView"><section class="card"><h2>Status do computador</h2><div class="status"><span id="dot" class="dot"></span><span id="status">Conectando...</span></div><div class="chips" id="fbchips"></div><div class="stack"><button class="primary" id="connect" onclick="app.enviar('conectar-facebook')" disabled>Conectar Facebook</button><button class="danger hidden" id="disconnect" onclick="desconectarFb()" disabled>Desconectar Facebook</button><button id="post" onclick="app.enviar('postar-agora')" disabled>Publicar agora</button><button onclick="app.enviar('abrir-painel')">Abrir painel AnuncIA</button><button onclick="app.enviar('reiniciar-worker')">Reiniciar conexão</button></div><div class="note">O aplicativo permanece na bandeja do Windows. O Facebook abre com janela apenas quando for necessário autenticar ou confirmar a sessão. As publicações usam o navegador em modo invisível.</div><div class="note">Mantenha o computador ligado, conectado à internet e sem suspensão para processar a fila.</div></section>
-<section class="card logs"><h2>Atividade do Worker</h2><div class="small">Logs locais e retorno da conexão com o painel</div><div class="logbox" id="logs"><div class="muted">Aguardando atividade...</div></div></section></main>
+<div class="center" id="reconectando"><div class="login card"><div class="logo"><img src="assets/icon.png" alt=""></div><h1>Reconectando...</h1><div class="muted">Entrando na sua conta AnuncIA. Se o computador acabou de ligar, aguarde a internet conectar.</div></div></div>
+
+<div class="center hidden" id="loginView"><div class="login card">
+  <div class="logo"><img src="assets/icon.png" alt=""></div>
+  <h1>Entrar no AnuncIA</h1><div class="muted">Use o mesmo e-mail e senha do painel.</div>
+  <label for="email">E-mail</label><input id="email" type="email" autocomplete="username" autofocus>
+  <label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password">
+  <div class="err" id="erro" role="alert"></div>
+  <div class="forcar hidden" id="forcar"><div id="forcarMsg"></div><div class="row"><button class="primary" id="forcarBtn" onclick="atualizarAgora()">Atualizar agora</button><button onclick="app.enviar('baixar-instalador')">Baixar instalador</button></div></div>
+  <div class="stack" style="margin-top:10px"><button class="primary" id="entrar" onclick="entrar()">Entrar</button><button class="link" onclick="app.enviar('abrir-cadastro')">Ainda não tenho conta? Criar no painel</button></div>
+</div></div>
+
+<main class="hidden" id="appView">
+  <div class="col">
+    <section class="card">
+      <h2>Status</h2>
+      <div class="status"><span id="dot" class="dot"></span><span id="status">Conectando...</span></div>
+      <div class="chips" id="fbchips"></div>
+    </section>
+    <section class="card">
+      <h2>Ações</h2>
+      <div class="stack">
+        <button id="post" class="primary" onclick="app.enviar('postar-agora')" disabled>Publicar agora</button>
+        <button id="connect" onclick="app.enviar('conectar-facebook')" disabled>Conectar Facebook</button>
+        <button id="disconnect" class="danger hidden" onclick="desconectarFb()" disabled>Desconectar Facebook</button>
+        <div class="stack row"><button id="abrirPainel" onclick="app.enviar('abrir-painel')">Abrir painel</button><button onclick="app.enviar('reiniciar-worker')">Reiniciar conexão</button></div>
+      </div>
+      <p class="note">O aplicativo fica na bandeja do sistema. O Facebook só abre uma janela quando precisa entrar ou confirmar a sessão; as publicações usam o navegador em modo invisível.</p>
+      <p class="note">Mantenha o computador ligado, com internet e sem suspensão para processar a fila.</p>
+    </section>
+  </div>
+  <section class="card logs">
+    <h2>Atividade</h2><div class="small">Registro local e retorno do painel</div>
+    <div class="logbox" id="logs"><div class="muted">Aguardando atividade...</div></div>
+  </section>
+</main>
+
+<footer class="worker-footer">Desenvolvimento por <a href="https://www.instagram.com/magiore.br/" onclick="event.preventDefault();app.enviar('abrir-instagram')">@magiore.br</a></footer>
+
 <script>
-const logs=document.getElementById('logs');function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function addLog(x){if(logs.firstElementChild?.classList.contains('muted'))logs.innerHTML='';const d=document.createElement('div');d.className='line '+(x.nivel||'info');d.innerHTML='<span style="color:#718096">'+escapeHtml(x.ts||'')+'</span> '+escapeHtml(x.msg||'');logs.appendChild(d);logs.scrollTop=logs.scrollHeight;while(logs.children.length>500)logs.removeChild(logs.firstChild)}function status(s){document.getElementById('dot').className='dot'+(s.online?' on':'');document.getElementById('status').textContent=s.online?(s.atividade||'Worker online'):'Worker offline';lastS=s;renderFb();document.getElementById('post').disabled=!s.online||Boolean(s.atividade)||Boolean(bloq);document.getElementById('post').textContent=s.atividade==='Publicando anúncios'?'Publicação em andamento...':'Publicar agora'}var lastS={online:false,atividade:''},fbc=[];function renderFb(){const total=fbc.length,conn=fbc.filter(c=>c.conectada).length,todas=total>0&&conn===total,busy=!lastS.online||Boolean(lastS.atividade)||Boolean(bloq);const cb=document.getElementById('connect'),db=document.getElementById('disconnect');cb.textContent=todas?'Facebook conectado ✓':(conn>0?'Conectar contas faltantes':'Conectar Facebook');cb.disabled=busy||todas;cb.classList.toggle('done',todas);db.classList.toggle('hidden',conn===0);db.disabled=busy;document.getElementById('fbchips').innerHTML=fbc.map(c=>'<span class="chip'+(c.conectada?' ok':'')+'">'+escapeHtml(c.nome)+(c.conectada?' · conectada':' · não conectada')+'</span>').join('')}function desconectarFb(){if(confirm('Desconectar o Facebook neste computador?\n\nAs sessões e cookies salvos serão apagados e você precisará entrar de novo nas contas para publicar.'))app.enviar('desconectar-facebook')}app.onFbStatus(c=>{fbc=c||[];renderFb()});
-var bloq=null;function renderBloqueio(){const b=document.getElementById('blk');if(!bloq){b.classList.add('hidden');b.innerHTML=''}else{b.classList.remove('hidden');b.innerHTML='<span>⛔ '+escapeHtml(bloq.message||'Worker pausado.')+'</span>'+((bloq.code==='plan_required'||bloq.code==='blocked')?'<button onclick="app.enviar(\'abrir-painel\')">Abrir painel</button>':'')}renderFb();var s=document.getElementById('post');if(s)s.disabled=s.disabled||Boolean(bloq)}app.onBloqueio(b=>{bloq=b;renderBloqueio()});
-function renderUpdate(u){u=u||{};const el=document.getElementById('upd');document.getElementById('ver').textContent=u.versaoAtual?'v'+u.versaoAtual:'';let h='';if(u.estado==='disponivel')h='<span>🔔 Nova versão '+escapeHtml(u.versao||'')+' disponível.</span><button class="primary" onclick="app.enviar(\'baixar-atualizacao\')">Atualizar agora</button>';else if(u.estado==='baixando')h='<span>⬇️ Baixando atualização... '+(u.percent||0)+'%</span>';else if(u.estado==='pronta')h='<span>✅ Atualização '+escapeHtml(u.versao||'')+' pronta.</span><button class="primary" onclick="app.enviar(\'instalar-atualizacao\')">Reiniciar e instalar</button>';el.innerHTML=h;el.classList.toggle('hidden',!h)}app.onUpdate(renderUpdate);
+const logs=document.getElementById('logs');
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function addLog(x){if(logs.firstElementChild?.classList.contains('muted'))logs.innerHTML='';const d=document.createElement('div');d.className='line '+(x.nivel||'info');d.innerHTML='<span class="t">'+escapeHtml(x.ts||'')+'</span>'+escapeHtml(x.msg||'');logs.appendChild(d);logs.scrollTop=logs.scrollHeight;while(logs.children.length>500)logs.removeChild(logs.firstChild)}
+
+var lastS={online:false,atividade:''},fbc=[],bloq=null,forcar=false;
+function status(s){lastS=s;document.getElementById('dot').className='dot'+(s.online?' on':'');document.getElementById('status').textContent=s.online?(s.atividade||'Worker online'):'Worker offline';renderFb()}
+function renderFb(){
+  const total=fbc.length,conn=fbc.filter(c=>c.conectada).length,todas=total>0&&conn===total,busy=!lastS.online||Boolean(lastS.atividade)||Boolean(bloq);
+  const cb=document.getElementById('connect'),db=document.getElementById('disconnect'),pb=document.getElementById('post');
+  cb.textContent=todas?'Facebook conectado ✓':(conn>0?'Conectar contas faltantes':'Conectar Facebook');cb.disabled=busy||todas;cb.classList.toggle('done',todas);
+  db.classList.toggle('hidden',conn===0);db.disabled=busy;
+  pb.disabled=busy;pb.textContent=lastS.atividade==='Publicando anúncios'?'Publicação em andamento...':'Publicar agora';
+  document.getElementById('fbchips').innerHTML=fbc.map(c=>'<span class="chip'+(c.conectada?' ok':'')+'">'+escapeHtml(c.nome)+(c.conectada?' · conectada':' · não conectada')+'</span>').join('')
+}
+function desconectarFb(){if(confirm('Desconectar o Facebook neste computador?\n\nAs sessões e cookies salvos serão apagados e você precisará entrar de novo nas contas para publicar.'))app.enviar('desconectar-facebook')}
+app.onFbStatus(c=>{fbc=c||[];renderFb()});
+
+function renderBloqueio(){
+  const b=document.getElementById('blk');
+  if(!bloq){b.classList.add('hidden');b.innerHTML=''}
+  else{
+    b.classList.remove('hidden');
+    let h='<span>⛔ '+escapeHtml(bloq.message||'Worker pausado.')+'</span><div class="row">';
+    if(bloq.code==='update_required')h+='<button class="primary" onclick="atualizarAgora()">Atualizar agora</button><button onclick="app.enviar(\'baixar-instalador\')">Baixar instalador</button>';
+    else if(bloq.code==='plan_required'||bloq.code==='blocked')h+='<button onclick="app.enviar(\'abrir-painel\')">Abrir painel</button>';
+    b.innerHTML=h+'</div>'
+  }
+  renderFb()
+}
+app.onBloqueio(b=>{bloq=b;renderBloqueio()});
+
+function mostrarForcar(msg,destacar){const f=document.getElementById('forcar');f.classList.remove('hidden');document.getElementById('forcarMsg').textContent=msg;if(destacar)document.getElementById('forcarBtn').classList.remove('primary')}
+function atualizarAgora(){forcar=true;mostrarForcar('Procurando a atualização...');app.enviar('atualizar-agora')}
+function renderUpdate(u){
+  u=u||{};const el=document.getElementById('upd');
+  document.getElementById('ver').textContent=u.versaoAtual?'v'+u.versaoAtual:'';
+  let h='';
+  if(u.estado==='disponivel'){const comando=u.manual?'baixar-instalador':'baixar-atualizacao',rotulo=u.manual?'Baixar versão ':'Atualizar para versão ';h='<span>🔔 Nova versão '+escapeHtml(u.versao||'')+' disponível.</span><div class="row"><button class="primary" onclick="app.enviar(\''+comando+'\')">'+rotulo+escapeHtml(u.versao||'')+'</button></div>'}
+  else if(u.estado==='verificando')h='<span>Verificando se há uma nova versão...</span>';
+  else if(u.estado==='baixando')h='<span>⬇️ Baixando atualização... '+(u.percent||0)+'%</span>';
+  else if(u.estado==='pronta')h='<span>✅ Atualização '+escapeHtml(u.versao||'')+' pronta.</span><div class="row"><button class="primary" onclick="app.enviar(\'instalar-atualizacao\')">Reiniciar e instalar</button></div>';
+  else if(u.estado==='atualizado')h='<span>Você já está na versão mais recente ('+escapeHtml(u.versaoAtual||'')+').'+(u.manual?' No macOS, instale as atualizações manualmente.':'')+'</span>';
+  else if(u.estado==='erro')h='<span>Não foi possível verificar a atualização.</span><div class="row"><button onclick="app.enviar(\'verificar-atualizacao\')">Tentar novamente</button></div>';
+  el.innerHTML=h;el.classList.toggle('hidden',!h);
+  if(forcar&&(u.estado==='atualizado'||u.estado==='erro'))mostrarForcar('Não foi possível atualizar automaticamente. Baixe o instalador e instale por cima da versão atual.',true);
+  if(forcar&&u.estado==='baixando')mostrarForcar('Baixando a atualização... '+(u.percent||0)+'%')
+}
+app.onUpdate(renderUpdate);
 app.onLog(addLog);app.onLogsIniciais(a=>a.forEach(addLog));app.onStatus(status);
 
-function entrar(){const b=document.getElementById('entrar'),e=document.getElementById('erro');e.textContent='';b.disabled=true;b.textContent='Entrando...';app.login(document.getElementById('email').value,document.getElementById('senha').value).then(r=>{if(!r.ok)e.textContent=r.error||'Não foi possível entrar.';else document.getElementById('senha').value=''}).catch(()=>{e.textContent='Não foi possível entrar. Tente novamente.'}).finally(()=>{b.disabled=false;b.textContent='Entrar'})}
+function entrar(){
+  const b=document.getElementById('entrar'),e=document.getElementById('erro');e.textContent='';b.disabled=true;b.textContent='Entrando...';
+  app.login(document.getElementById('email').value,document.getElementById('senha').value)
+    .then(r=>{if(!r.ok){e.textContent=r.error||'Não foi possível entrar.';if(r.code==='update_required'){forcar=true;mostrarForcar('Esta versão do aplicativo precisa ser atualizada para continuar. Atualize aqui mesmo, sem entrar no painel.');app.enviar('atualizar-agora')}}else document.getElementById('senha').value=''})
+    .catch(()=>{e.textContent='Não foi possível entrar. Tente novamente.'})
+    .finally(()=>{b.disabled=false;b.textContent='Entrar'})
+}
 document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&!document.getElementById('loginView').classList.contains('hidden'))entrar()});
-function sessao(s){const on=Boolean(s.autenticado),rec=Boolean(s.reconectando)&&!on;document.getElementById('appView').classList.toggle('hidden',!on);document.getElementById('loginView').classList.toggle('hidden',on||rec);document.getElementById('reconectando').classList.toggle('hidden',!rec);document.getElementById('sair').classList.toggle('hidden',!on);const w=document.getElementById('who');w.classList.toggle('hidden',!on);w.textContent=s.email||s.nome||'';if(s.motivo&&!on)document.getElementById('erro').textContent=s.motivo}
+function sessao(s){
+  const on=Boolean(s.autenticado),rec=Boolean(s.reconectando)&&!on;
+  document.getElementById('appView').classList.toggle('hidden',!on);
+  document.getElementById('loginView').classList.toggle('hidden',on||rec);
+  document.getElementById('reconectando').classList.toggle('hidden',!rec);
+  document.getElementById('sair').classList.toggle('hidden',!on);
+  const abrirPainel=document.getElementById('abrirPainel');
+  abrirPainel.textContent='Abrir painel';
+  abrirPainel.title='Abre o painel AnuncIA no navegador padrão.';
+  const w=document.getElementById('who');w.classList.toggle('hidden',!on);w.textContent=s.email||s.nome||'';
+  if(s.motivo&&!on)document.getElementById('erro').textContent=s.motivo
+}
 app.onSessao(sessao);
-</script></body></html>
+</script>
+</body></html>

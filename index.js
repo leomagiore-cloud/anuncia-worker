@@ -28,7 +28,7 @@ let contasConhecidas = [];
 
 function lerContasAtivas() {
   return Object.entries(config.facebook.contas)
-    .filter(([, conta]) => conta.ativa && conta.email)
+    .filter(([, conta]) => conta.ativa)
     .map(([numero, conta]) => ({
       numero: Number(numero),
       nome: conta.nome || `Conta ${numero}`,
@@ -484,7 +484,7 @@ async function conectarContasFacebook() {
     const contas = Object.entries(
       config.facebook.contas
     ).filter(
-      ([, conta]) => conta.ativa && conta.email
+      ([, conta]) => conta.ativa
     );
 
     if (!contas.length) {
@@ -510,7 +510,7 @@ async function conectarContasFacebook() {
       if (fbSession.estaConectada(conta.userDataDir)) {
         contasConectadas++;
         logger.info(
-          `✅ Conta ${numero} (${conta.nome || conta.email}) já está conectada neste computador. Se o Facebook pedir login de novo, use "Desconectar Facebook" e conecte outra vez.`
+          `✅ Conta ${numero} (${conta.nome || `Conta ${numero}`}) já está conectada neste computador. Se o Facebook pedir login de novo, use "Desconectar Facebook" e conecte outra vez.`
         );
         continue;
       }
@@ -530,7 +530,7 @@ async function conectarContasFacebook() {
         }
 
         logger.info(
-          `🌐 Abrindo navegador para a conta ${numero}: ${conta.email}`
+          `🌐 Abrindo navegador para a conta ${numero} (${conta.nome || `Conta ${numero}`}).`
         );
 
         poster = new FacebookPoster();
@@ -701,7 +701,7 @@ async function validarConexao() {
       const total = Object.values(
         config.facebook.contas
       ).filter(
-        (conta) => conta.ativa && conta.email
+        (conta) => conta.ativa
       ).length;
 
       tenantValidado = tenantId;

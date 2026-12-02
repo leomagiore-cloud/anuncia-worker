@@ -1,6 +1,6 @@
 {
   "name": "anuncia-worker",
-  "version": "2.2.2",
+  "version": "2.3.6",
   "description": "Aplicativo local do AnuncIA para automação de publicações no Facebook Marketplace",
   "author": "AnuncIA",
   "main": "electron-main.js",
@@ -8,7 +8,9 @@
     "start": "electron .",
     "testar-login": "node src/test-login.js",
     "build-win": "electron-builder --win --x64",
-    "release": "electron-builder --win --x64 --publish always"
+    "build-mac": "bash scripts/create-mac-icon.sh && electron-builder --mac --x64 --arm64 --publish never",
+    "release": "electron-builder --win --x64 --publish always",
+    "release-mac": "bash scripts/create-mac-icon.sh && electron-builder --mac --x64 --arm64 --publish always"
   },
   "build": {
     "appId": "br.com.magiore.anuncia.worker",
@@ -24,6 +26,14 @@
       "target": "nsis",
       "icon": "assets/icon.ico",
       "artifactName": "AnuncIA-Worker-Setup.${ext}"
+    },
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "icon": "assets/icon.icns",
+      "artifactName": "AnuncIA-Worker-macOS-${arch}.${ext}"
     },
     "nsis": {
       "oneClick": false,

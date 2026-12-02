@@ -1666,17 +1666,15 @@ async _encontrarBotaoPostar() {
       try {
         const conta = config.facebook.contas[contaId];
 
-        if (!conta || !conta.email) {
+        if (!conta || !conta.ativa) {
           throw new Error(
-            `Conta ${contaId} sem e-mail/telefone cadastrado no painel.`
+            `Conta ${contaId} não está ativa nas configurações do painel.`
           );
         }
 
         config.facebook.contaAtiva = contaId;
         config.facebook.whatsapp = conta.whatsapp || '';
         config.facebook.creci = conta.creci || '';
-        config.facebook.email = conta.email;
-
         config.puppeteer.userDataDir =
           conta.userDataDir ||
           path.resolve(
@@ -1842,8 +1840,6 @@ async _encontrarBotaoPostar() {
 
         config.puppeteer.headless =
           headlessOriginal;
-
-        config.facebook.email = '';
 
         if (typeof logger.setAccountNumber === 'function') {
           logger.setAccountNumber(null);

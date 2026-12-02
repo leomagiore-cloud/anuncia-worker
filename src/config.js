@@ -3,12 +3,37 @@ require('dotenv').config();
 
 const path = require('path');
 const fs = require('fs');
+const os = require('os');
 
 function detectarNavegadores() {
   if (process.env.CHROME_PATH) {
     const caminho = path.resolve(process.env.CHROME_PATH);
 
     return fs.existsSync(caminho) ? [caminho] : [];
+  }
+
+  if (process.platform === 'darwin') {
+    const aplicativos = [
+      '/Applications',
+      path.join(os.homedir(), 'Applications'),
+    ];
+    const navegadores = [
+      ['Google Chrome.app', 'Google Chrome'],
+      ['Microsoft Edge.app', 'Microsoft Edge'],
+    ];
+    const caminhos = aplicativos.flatMap((diretorio) =>
+      navegadores.map(([pacote, executavel]) =>
+        path.join(
+          diretorio,
+          pacote,
+          'Contents',
+          'MacOS',
+          executavel
+        )
+      )
+    );
+
+    return caminhos.filter((arquivo) => fs.existsSync(arquivo));
   }
 
   if (process.platform !== 'win32') {
@@ -90,7 +115,6 @@ const chromeUserDataDir = path.resolve(
 
 module.exports = {
   facebook: {
-    email: '',
     urlMarketplace:
       'https://www.facebook.com/marketplace/create/item',
     urlLogin:
@@ -98,12 +122,11 @@ module.exports = {
     whatsapp: '',
     creci: '',
 
-    // As contas e credenciais são carregadas
-    // individualmente para cada tenant pela API do painel.
+    // Os metadados das contas são carregados individualmente
+    // para cada tenant pela API do painel.
     contas: {
       1: {
         nome: 'Conta Principal',
-        email: '',
         userDataDir: '',
         ativa: false,
         whatsapp: '',
@@ -112,7 +135,6 @@ module.exports = {
 
       2: {
         nome: 'Conta Secundária',
-        email: '',
         userDataDir: '',
         ativa: false,
         whatsapp: '',
@@ -121,7 +143,6 @@ module.exports = {
 
       3: {
         nome: 'Conta Terciária',
-        email: '',
         userDataDir: '',
         ativa: false,
         whatsapp: '',

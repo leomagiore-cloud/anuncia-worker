@@ -21,6 +21,11 @@ const PANEL_URL = (
   (!app.isPackaged && process.env.ANUNCIA_PANEL_URL) ||
   'https://anunciamarketplace.vercel.app'
 ).replace(/\/+$/, '');
+const APP_ICON_PATH = path.join(
+  __dirname,
+  'assets',
+  process.platform === 'win32' ? 'icon.ico' : 'icon.png'
+);
 
 const gotLock = app.requestSingleInstanceLock();
 
@@ -36,6 +41,10 @@ let workerActivity = '';
 let logs = [];
 let reconectando = false;
 let fbStatus = [];
+const DOWNLOAD_URL =
+  process.platform === 'darwin'
+    ? `https://github.com/leomagiore-cloud/anuncia-worker/releases/latest/download/AnuncIA-Worker-macOS-${process.arch}.dmg`
+    : 'https://github.com/leomagiore-cloud/anuncia-worker/releases/latest/download/AnuncIA-Worker-Setup.exe';
 let bloqueio = null;
 let atualizador = null;
 let encerrandoAplicativo = false;
@@ -637,7 +646,7 @@ function criarJanela(mostrar = true) {
     backgroundColor: '#10131b',
     show: false,
 
-    icon: path.join(__dirname, 'assets', 'icon.ico'),
+    icon: APP_ICON_PATH,
 
     webPreferences: {
       preload: path.join(__dirname, 'electron-preload.js'),
@@ -693,6 +702,46 @@ function mostrarJanela() {
 
   mainWindow.show();
   mainWindow.focus();
+}
+
+function abrirUrlExterna(url) {
+  let target
+
+  try {
+    target = new URL(url)
+  } catch {
+    log('warn', 'Link externo inválido; não foi aberto.')
+    return
+  }
+
+  if (!['http:', 'https:'].includes(target.protocol)) {
+    log('warn', 'Link externo bloqueado por usar um protocolo não permitido.')
+    return
+  }
+
+  shell.openExternal(target.toString()).catch((error) => {
+    log('warn', `Não foi possível abrir o link externo: ${error.message}`)
+  })
+}
+
+function abrirPainel(url = PANEL_URL) {
+  let target
+  let panelOrigin
+
+  try {
+    panelOrigin = new URL(PANEL_URL).origin
+    target = new URL(url, `${PANEL_URL}/`)
+  } catch {
+    log('error', 'Não foi possível abrir o painel: endereço inválido.')
+    return
+  }
+
+  if (target.origin !== panelOrigin) {
+    log('warn', 'Navegação para fora do painel bloqueada.')
+    return
+  }
+
+  abrirUrlExterna(target.toString())
 }
 
 // ── Bandeja do sistema ──
@@ -757,7 +806,7 @@ function atualizarTray() {
 
     {
       label: 'Abrir painel AnuncIA',
-      click: () => shell.openExternal(PANEL_URL),
+      click: () => abrirPainel(),
     },
 
     ...(logado
@@ -825,6 +874,7 @@ ipcMain.handle('login', async (_, { email, password } = {}) => {
 
     return {
       ok: false,
+      code: error.code,
       error: error.status
         ? error.message
         : `Não foi possível falar com o painel: ${error.message}`,
@@ -851,6 +901,8 @@ ipcMain.on('cmd', (_, command) => {
   }
 
   if (command === 'verificar-atualizacao') atualizador?.verificar();
+  if (command === 'atualizar-agora') atualizador?.exigir();
+  if (command === 'baixar-instalador') shell.openExternal(DOWNLOAD_URL);
   if (command === 'baixar-atualizacao') atualizador?.baixar();
   if (command === 'instalar-atualizacao') atualizador?.instalar();
 
@@ -863,11 +915,15 @@ ipcMain.on('cmd', (_, command) => {
   }
 
   if (command === 'abrir-painel') {
-    shell.openExternal(PANEL_URL);
+    abrirPainel();
+  }
+
+  if (command === 'abrir-instagram') {
+    shell.openExternal('https://www.instagram.com/magiore.br/');
   }
 
   if (command === 'abrir-cadastro') {
-    shell.openExternal(`${PANEL_URL}/cadastro`);
+    abrirPainel('/cadastro');
   }
 
   if (command === 'sair-conta') {
@@ -940,7 +996,7 @@ app.whenReady().then(async () => {
   criarJanela(!(iniciarOculto && reconectando));
 
   const icon = nativeImage.createFromPath(
-    path.join(__dirname, 'assets', 'icon.ico')
+    APP_ICON_PATH
   );
 
   tray = new Tray(

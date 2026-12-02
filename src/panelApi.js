@@ -2,6 +2,7 @@ const config = require('./config');
 const logger = require('./logger');
 const path = require('path');
 const session = require('./session');
+const DEFAULT_ACCOUNT_COUNT = 3;
 
 async function request(path, options = {}, podeRenovar = true) {
   if (!session.accessToken) {
@@ -48,15 +49,16 @@ async function request(path, options = {}, podeRenovar = true) {
 }
 
 function limparCredenciais() {
-  config.facebook.email = '';
   config.facebook.whatsapp = '';
   config.facebook.creci = '';
-  for (const conta of Object.values(config.facebook.contas)) {
-    conta.email = '';
+  for (const [numero, conta] of Object.entries(config.facebook.contas)) {
     conta.ativa = false;
     conta.whatsapp = '';
     conta.creci = '';
     conta.userDataDir = '';
+    if (Number(numero) > DEFAULT_ACCOUNT_COUNT) {
+      delete config.facebook.contas[numero];
+    }
   }
 }
 
@@ -71,20 +73,26 @@ async function inicializar(tenantId) {
 
   for (const account of accounts) {
     const numero = Number(account.numero);
-    const conta = config.facebook.contas[numero];
-    if (!conta) continue;
-    if (!account.login) {
-      throw new Error(`A conta ${numero} da empresa não tem e-mail ou telefone cadastrado`);
+    if (!Number.isInteger(numero) || numero < 1 || numero > 50) {
+      throw new Error('O painel retornou um número de conta inválido');
     }
+
+    const conta = config.facebook.contas[numero] || {
+      nome: `Conta ${numero}`,
+      userDataDir: '',
+      ativa: false,
+      whatsapp: '',
+      creci: '',
+    };
+    config.facebook.contas[numero] = conta;
     conta.nome = account.nome;
-    conta.email = account.login;
     conta.whatsapp = account.whatsapp || '';
     conta.creci = account.creci || '';
     conta.userDataDir = path.resolve(process.env.WORKER_DATA_DIR || process.cwd(), 'chrome-profiles', tenantId, `conta${numero}`);
     conta.ativa = true;
   }
 
-  const contasAtivas = Object.values(config.facebook.contas).filter((conta) => conta.ativa && conta.email);
+  const contasAtivas = Object.values(config.facebook.contas).filter((conta) => conta.ativa);
   if (!contasAtivas.length) {
     throw new Error('Nenhuma conta ativa foi recebida do painel');
   }
