@@ -20,7 +20,7 @@ permissions:
 jobs:
   build-macos:
     if: startsWith(github.event.release.tag_name || inputs.tag || github.ref_name, 'v')
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     steps:
       - name: Check out release source
         uses: actions/checkout@v4
